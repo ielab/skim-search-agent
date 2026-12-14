@@ -77,7 +77,7 @@ retrieval:
 
 # --- evaluation: scoring
   rerank_base: dense
-  rerank_method: gainrank              # GainRank; prompt from the checkpoint's student.py
+  rerank_method: gainrank              # GainRank; prompt from the checkpoint's prompt.py
   rerank_model: ielabgroup/GainRank-0.6B-V5-gain
   rerank_pool: 100
   rerank_batch_size: 20

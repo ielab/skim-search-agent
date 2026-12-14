@@ -74,7 +74,7 @@ retrieval:
   ann_min: 1000000                       # corpus size above which an ANN index is used
   ann_pq_min: 8000000                    # corpus size above which IVF-PQ is used
   rerank_base: dense                     # the retriever whose pool the reranker reorders: ITER-0.6B above
-  rerank_method: gainrank              # GainRank; prompt from the checkpoint's student.py
+  rerank_method: gainrank              # GainRank; prompt from the checkpoint's prompt.py
   rerank_model: ielabgroup/GainRank-0.6B-V5-gain
   rerank_pool: 100                       # candidates from the dense model per search; the reranker orders them and the listing shows the top dedup_topk
   rerank_batch_size: 20

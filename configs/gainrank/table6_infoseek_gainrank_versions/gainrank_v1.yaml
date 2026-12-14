@@ -74,7 +74,7 @@ retrieval:
   ann_min: 1000000                       # corpus size above which an ANN index is used
   ann_pq_min: 8000000                    # corpus size above which IVF-PQ is used
   rerank_base: dense                     # the retriever whose pool the reranker reorders: the Qwen3-Embedding-0.6B dense model above
-  rerank_method: gainrank              # GainRank: marginal gain over what the agent has read; prompt from the checkpoint's student.py
+  rerank_method: gainrank              # GainRank: marginal gain over what the agent has read; prompt from the checkpoint's prompt.py
   rerank_model: ielabgroup/GainRank-0.6B-V1-gain  # main branch (last checkpoint), downloaded for offline nodes
   rerank_pool: 100                       # candidates from the dense model per search; the reranker orders them and the listing shows the top dedup_topk
   rerank_batch_size: 20                  # candidates per forward pass (the authors' default)

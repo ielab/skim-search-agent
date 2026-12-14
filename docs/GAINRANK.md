@@ -22,14 +22,14 @@ training epoch; a `best` branch holds the checkpoint with the best validation nD
 | `ielabgroup/GainRank-0.6B-V5-relevant` | as V5 | relevant |
 | `ielabgroup/GainRank-0.6B-V5-covered` | as V5 | covered |
 
-V5-gain is the main model and the default. Each checkpoint ships its own `student.py` (the input builder used
-in training) and `student.json` (its version, target and Instruct).
+V5-gain is the main model and the default. Each checkpoint ships its own `prompt.py` (the input builder used
+in training) and `prompt.json` (its version, target and Instruct).
 
 ## In the library
 
 - `agent_search/retrievers/rerankers/gainrank.py`: `retrieval.rerank_method: gainrank`, with
   `retrieval.rerank_model:` a repo id above or a local copy of one. Each search scores the first stage's pool
-  pointwise: the input is the agent state plus one candidate, built by the checkpoint's own `student.py`, so it
+  pointwise: the input is the agent state plus one candidate, built by the checkpoint's own `prompt.py`, so it
   matches training token for token. The score is logit("yes") - logit("no") at the last position.
 - The agent state comes from the episode context (`agent_search.training.history.CURRENT`), which the loop and
   Responses drivers set: the main question, the reasoning of the turn that issued the search, the documents the
@@ -73,8 +73,8 @@ runs split into shards and are judged as in BASELINES.md (steps 6 and 7).
 Notes:
 
 - `zero_shot_full_input` is the base Qwen3-Reranker-0.6B, not fine-tuned, prompted exactly as GainRank V5-gain.
-  Its `rerank_model` is a local folder holding Qwen/Qwen3-Reranker-0.6B's files plus `student.py` and
-  `student.json` copied from `ielabgroup/GainRank-0.6B-V5-gain`.
+  Its `rerank_model` is a local folder holding Qwen/Qwen3-Reranker-0.6B's files plus `prompt.py` and
+  `prompt.json` copied from `ielabgroup/GainRank-0.6B-V5-gain`.
 - The gpt-oss files run through the Responses API (`model.driver: responses`); the Qwen3.5 files serve the model
   with a reasoning parser. Each file's `env.VLLM_ARGS` holds the extra `vllm serve` flags.
 - The InfoSeek dense files set `dense_index: null`: build the wiki-25-512 index of each dense model first. On

@@ -4,8 +4,8 @@ the agent has already read (ielabgroup/GainRank-0.6B-*; docs/GAINRANK.md).
 Every search is scored pointwise: the input is the agent state (main question, the documents read
 so far with the reasoning written right after each, the current reasoning, the current search)
 plus one candidate. The fields a version reads (V1 to V5) and its target (gain, relevant,
-covered) come from the checkpoint's own `student.json`. The prompt is built by the checkpoint's
-own `student.py`, the code used in training, so the input matches training token for token.
+covered) come from the checkpoint's own `prompt.json`. The prompt is built by the checkpoint's
+own `prompt.py`, the code used in training, so the input matches training token for token.
 The score is logit("yes") - logit("no") at the last position.
 
 The agent state comes from the episode context (`agent_search.training.history.CURRENT`), which
@@ -60,7 +60,7 @@ _MODELS_LOCK = threading.Lock()
 
 
 def _shared(model: str, device: Optional[str]):
-    """One loaded checkpoint per process: (student module, path, student.json, model, encoder,
+    """One loaded checkpoint per process: (prompt module, path, prompt.json, model, encoder,
     (yes_id, no_id), lock). Worker threads build their engines at the same time; loading under
     one lock keeps them from importing transformers at once (an ImportError) and from loading
     the model once per thread."""
@@ -75,17 +75,17 @@ def _shared(model: str, device: Optional[str]):
                 path = snapshot_download(model)
             if path not in sys.path:
                 sys.path.insert(0, path)
-            import student                               # the checkpoint's own prompt builder
-            meta = json.load(open(os.path.join(path, "student.json")))
+            import prompt                                # the checkpoint's own prompt builder
+            meta = json.load(open(os.path.join(path, "prompt.json")))
             tok = AutoTokenizer.from_pretrained(path, padding_side="left")
             dev = device or ("cuda" if torch.cuda.is_available() else "cpu")
             # cuDNN attention fails on long GainRank inputs ("mha_graph.execute ... is_good()");
             # the other SDPA kernels compute the same scores.
             torch.backends.cuda.enable_cudnn_sdp(False)
             net = AutoModelForCausalLM.from_pretrained(path, dtype=torch.bfloat16).to(dev).eval()
-            enc = student.Encoder(tok, student.Prompt(meta["variant"], meta["label"], meta["memory"]))
+            enc = prompt.Encoder(tok, prompt.Prompt(meta["variant"], meta["label"], meta["memory"]))
             ids = (tok.convert_tokens_to_ids("yes"), tok.convert_tokens_to_ids("no"))
-            _MODELS[key] = (student, path, meta, net, enc, ids, threading.Lock())
+            _MODELS[key] = (prompt, path, meta, net, enc, ids, threading.Lock())
     return _MODELS[key]
 
 
@@ -93,11 +93,11 @@ def _shared(model: str, device: Optional[str]):
 class GainRankReranker(Reranker):
     name = "gainrank"
     default_model = DEFAULT_MODEL
-    default_max_length = 8192        # unused: student.py sets each version's own limit
+    default_max_length = 8192        # unused: prompt.py sets each version's own limit
 
     def __init__(self, model: str = DEFAULT_MODEL, batch_size: int = 20, max_length: int = 8192,
                  device: Optional[str] = None):
-        (self._student, self.path, self.meta, self.model, self.enc, self.ids, self.lock) = _shared(model, device)
+        (self._prompt, self.path, self.meta, self.model, self.enc, self.ids, self.lock) = _shared(model, device)
         self.batch = int(batch_size)
 
     def state(self, query: str):
@@ -126,7 +126,7 @@ class GainRankReranker(Reranker):
         to one candidate; a single candidate that still fails raises."""
         import torch
         try:
-            s, _ = self._student.scores(self.model, self.enc, [(step, read, cands)], *self.ids)
+            s, _ = self._prompt.scores(self.model, self.enc, [(step, read, cands)], *self.ids)
             return s.tolist()
         except torch.OutOfMemoryError:
             if len(cands) == 1:
