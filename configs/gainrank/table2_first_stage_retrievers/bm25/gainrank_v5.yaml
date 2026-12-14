@@ -15,6 +15,7 @@ dataset:
 
 # --- model: the language model driving the agent
 model:
+  tool_call_format: null  # not set in the paper runs: the library default
   name: Alibaba-NLP/Tongyi-DeepResearch-30B-A3B # model id: gpt-* / gemini-* route to their APIs; anything else is served (backend api) or in-process (backend vllm); null = the scripted stub policy
   policy: null                           # llm | stub; null = llm when a model is named, else stub
   backend: api                           # api (an OpenAI-compatible server at api_base) | vllm (in-process)
@@ -60,6 +61,19 @@ listing:
 
 # --- retrieval: engines and ranking
 retrieval:
+  dense_model: null  # not read with this first stage; library defaults
+  dense_query_style: null
+  dense_query_instruction: null
+  dense_pooling: null
+  dense_query_seq_length: null
+  dense_seq_length: null
+  dense_dtype: null
+  dense_index: null
+  ann_ef_search: 0
+  ann: "auto"
+  ann_min: 1000000
+  ann_pq_min: 8000000
+  dense_device: null
   bm25_index: null                       # prebuilt Lucene index directory for the pyserini backend; null = built under index_root
 
 # --- evaluation: scoring
