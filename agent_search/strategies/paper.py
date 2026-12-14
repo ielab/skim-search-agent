@@ -30,7 +30,9 @@ condition("research_iter_reranked", "research_tongyi", "iter_reranked")      # t
 condition("research_dedup_bm25_qwen", "research_qwen", "dedup_bm25")        # DIVER on Qwen3.5 / WebExplorer: no answer tags
 condition("research_dedup_dense_qwen", "research_qwen", "dedup_dense")
 condition("research_iter_dense_qwen", "research_qwen", "iter_dense")
-condition("research_iter_dense_strong", "research_strong", "iter_dense")        # the ITER setting (no dedup) on the gpt-oss backbones            # the ITER setting (no dedup) on the Qwen3.5 backbones
+condition("research_iter_reranked_qwen", "research_qwen", "iter_reranked")      # the reranked ITER setting on the Qwen3.5 backbones
+condition("research_iter_reranked_strong", "research_strong", "iter_reranked")  # the reranked ITER setting on the gpt-oss backbones
+condition("research_iter_dense_strong", "research_strong", "iter_dense")        # the ITER setting (no dedup) on the gpt-oss backbones
 condition("research_openresearcher_dense", "research_openresearcher", "browser_dense")   # OpenResearcher its own way: browser tools, its prompt
 condition("research_openresearcher_bm25", "research_openresearcher", "browser_bm25")
 condition("research_openseeker_dense", "research_openseeker", "queries_visit_dense")       # OpenSeeker its own way: batched search, visit with a goal, its prompt

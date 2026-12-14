@@ -65,6 +65,9 @@ def listed_ids(step: Mapping[str, Any]) -> list[str]:
     return out
 
 
+_READ_DOCID = re.compile(r"DocID:\s*(\S+)")   # the pattern get_document accepts
+
+
 def read_ids(step: Mapping[str, Any], last_hits: Sequence[str]) -> list[str]:
     """Doc ids a read step opened: the recorded `read_ids`, else resolved from its arguments
     against the previous listing (rank numbers) or a literal doc id."""
@@ -82,6 +85,9 @@ def read_ids(step: Mapping[str, Any], last_hits: Sequence[str]) -> list[str]:
     out: list[str] = []
     for ref in refs:
         s = str(ref).strip()
+        m = _READ_DOCID.match(s)           # "DocID:123" copied from a listing, as get_document accepts it
+        if m:
+            s = m.group(1)
         if s.isdigit() and 1 <= int(s) <= len(last_hits):
             out.append(str(last_hits[int(s) - 1]))
         elif s:

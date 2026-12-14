@@ -35,6 +35,9 @@ class DecoderEncoder:
         if self.tokenizer.pad_token is None:
             self.tokenizer.pad_token = self.tokenizer.eos_token
         dev = device or ("cuda" if torch.cuda.is_available() else "cpu")
+        # cuDNN attention fails on some inputs ("mha_graph.execute ... is_good()"); the other SDPA
+        # kernels compute the same embeddings.
+        torch.backends.cuda.enable_cudnn_sdp(False)
         self.model = AutoModel.from_pretrained(path, trust_remote_code=True, torch_dtype=torch_dtype).to(dev).eval()
         self._device = torch.device(dev)
 
