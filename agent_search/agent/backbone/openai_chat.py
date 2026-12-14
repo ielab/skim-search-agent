@@ -2,6 +2,7 @@
 (a served vLLM, or the real OpenAI API when `base_url` is pointed at it)."""
 from __future__ import annotations
 
+import contextvars
 import os
 import sys
 import time
@@ -13,6 +14,19 @@ from .retry import _with_retries
 from .text import _STOP, _repair_open_tag, _truncate_at_tool_response
 from .usage import _cached_tokens, _reasoning_tokens, _record_usage, usage_events
 from .vllm_local import DEFAULT_MODEL
+
+# The reasoning channel of the last turn this thread generated, when the server split it from the
+# content (a vLLM reasoning parser, as on Qwen3.5). The content stays what the agent sees; only the
+# episode context reads this, so a reranker that reads the agent's reasoning gets it back.
+LAST_REASONING: contextvars.ContextVar[str] = contextvars.ContextVar("last_reasoning", default="")
+
+
+def with_reasoning(raw: str) -> str:
+    """`raw` with the last turn's split-off reasoning put back as a leading <think> block."""
+    r = LAST_REASONING.get()
+    if not r or "<think>" in (raw or ""):
+        return raw
+    return f"<think>{r}</think>\n{raw or ''}"
 
 
 def _env_float(name: str, default: float) -> float:
@@ -126,6 +140,8 @@ def openai_compat_generate(model: str = DEFAULT_MODEL, *,
                 extra["chat_template_kwargs"]["enable_thinking"] = not extra["chat_template_kwargs"]["enable_thinking"]
             time.sleep(min(_env_float("LLM_RETRY_BASE_S", 1.0) * (2 ** attempt), 30.0))
         text = resp.choices[0].message.content or ""
+        r = getattr(resp.choices[0].message, "reasoning_content", None) or getattr(resp.choices[0].message, "reasoning", None) or ""
+        LAST_REASONING.set("" if str(r) == text else str(r))
         finish = getattr(resp.choices[0], "finish_reason", None)
         # The `</answer>` stop string matched where the model was QUOTING its instructions (it
         # restated the prompt's `<answer>...</answer>` format while thinking): the turn is cut

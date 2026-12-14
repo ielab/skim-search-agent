@@ -60,7 +60,8 @@ class ReAct(Harness):
             qctx.observe(step, hits)
 
         def _before_tool(name, args, raw) -> None:
-            qctx.note(raw)
+            from agent_search.agent.backbone.openai_chat import with_reasoning
+            qctx.note(with_reasoning(raw))     # a reasoning parser's split-off <think> (Qwen3.5) counts as the turn's reasoning
 
         token = CURRENT.set(qctx)
         try:

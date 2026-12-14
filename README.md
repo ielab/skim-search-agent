@@ -64,7 +64,7 @@ Each name below is a file in the library and a value in an experiment file. A ro
 | Dense retrievers | BGE (small, base, large), Qwen3-Embedding (0.6B, 4B, 8B), RepLLaMA, LRAT (Qwen3 and multilingual-e5), Agentic-R, AgentIR, the ITER checkpoints, CodeRankEmbed for code, and any checkpoint trained with `skimsearchagent-train-retriever` |
 | Learned sparse and multi-vector retrievers | SPLADE++, ColBERTv2, Agent-ModernColBERT, DiffRetriever (dense and sparse) |
 | Compositions | hybrid fusion of two rankings (`rrf`, `interpolation`), a reranker over a retriever's pool |
-| Rerankers | `cross_encoder` (bge-reranker-v2-m3), `qwen3_reranker` (Qwen3-Reranker), `monot5` (monoT5), `laya` (the Laya decision models) |
+| Rerankers | `cross_encoder` (bge-reranker-v2-m3), `qwen3_reranker` (Qwen3-Reranker), `monot5` (monoT5), `laya` (the Laya decision models), `gainrank` (GainRank, marginal gain over what the agent has read) |
 | Agent backbones | any model behind an OpenAI-compatible server (vLLM), vLLM in-process, the OpenAI chat and reasoning models, Gemini. Experiment files ship for Tongyi-DeepResearch-30B, Qwen3.5 (4B, 9B, 27B), Qwen3.6-27B, Qwen3.8-27B, gpt-oss (20b, 120b), Qwen-AgentWorld-35B, OpenResearcher-30B, OpenSeeker-v2-30B, MiroThinker-1.7-mini and QUEST-35B. Those last four run in their own interface: the tools, prompt and history format of each agent's released code, with a 100-turn budget |
 | Tool-call formats | the JSON `<tool_call>` format by default; `glm`, `mcp`, `lenient_json` and `qwen_xml` for backbones that write calls their own way (`model.tool_call_format`) |
 | Judges | the BrowseComp-Plus judge prompt with gpt-4o-mini or a served model (Qwen3-32B), DIVER's judge template (Qwen3-30B-A3B-Thinking-2507), exact match and F1 |
@@ -366,6 +366,7 @@ session storage and is sent per request to OpenAI; the server does not store or 
 | [docs/BASELINES.md](docs/BASELINES.md) | retriever, reranker and agent-backbone baselines on BrowseComp-Plus: how to run each one, and its results on three judges; the same rows are on the [leaderboard](https://ielab.io/skim-search-agent/leaderboard/) |
 | [docs/SIEVE.md](docs/SIEVE.md) | the Sieve paper: the method, step-by-step reproduction from a fresh clone, and every result |
 | [docs/ITER.md](docs/ITER.md) | the ITER paper: step-by-step reproduction, its search tools, retrievers, datasets, training and results |
+| [docs/GAINRANK.md](docs/GAINRANK.md) | the GainRank reranker: its models, how it reads the agent state, and the experiment files of every cell in its paper |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | development setup and how to add components |
 
 ## Papers

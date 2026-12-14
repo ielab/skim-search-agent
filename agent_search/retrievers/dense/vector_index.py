@@ -382,6 +382,10 @@ class ExternalFaissIndex(_FaissIndex):
         return out
 
 
+_EXTERNAL_OPEN: dict = {}
+_EXTERNAL_LOCK = threading.Lock()
+
+
 def load_external_index(path: str) -> VectorIndex:
     """`DENSE_INDEX_PATH`: a directory holding either this library's own persisted index
     (doc_ids.json + meta.json) or an ITER-style `index.faiss` + `index.lookup.pkl`."""
@@ -390,7 +394,14 @@ def load_external_index(path: str) -> VectorIndex:
         if idx is None:
             raise RuntimeError(f"{path}: incomplete persisted index")
         return idx
-    return ExternalFaissIndex.open(path)
+    # One copy per process. Every episode builds its own engines, and a 49 GB index loaded once
+    # per concurrent episode runs the job out of memory. The index is read-only; searches share it.
+    key = (os.path.abspath(path), os.environ.get("AGENT_SEARCH_ANN_EF_SEARCH", ""),
+           os.environ.get("AGENT_SEARCH_FAISS_MMAP", ""))
+    with _EXTERNAL_LOCK:
+        if key not in _EXTERNAL_OPEN:
+            _EXTERNAL_OPEN[key] = ExternalFaissIndex.open(path)
+        return _EXTERNAL_OPEN[key]
 
 
 def index_exists(cache_dir: str) -> bool:

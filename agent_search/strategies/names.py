@@ -44,6 +44,8 @@ STRATEGIES: dict[str, str] = {
     "iter_dense_strong": "agent_research_iter_dense_strong",
     # ITER's tools with a reranked listing: the dense pool reordered by RERANK_METHOD
     "iter_reranked": "agent_research_iter_reranked",
+    "iter_reranked_qwen": "agent_research_iter_reranked_qwen",
+    "iter_reranked_strong": "agent_research_iter_reranked_strong",
     # ITER's tools with a learned index behind `search`: SPLADE (sparse) and ColBERT (late interaction)
     "iter_splade": "agent_research_iter_splade",
     "iter_colbert": "agent_research_iter_colbert",
@@ -75,7 +77,7 @@ STRATEGIES: dict[str, str] = {
 DENSE_STRATEGIES = frozenset({
     "search_visit_dense", "search_visit_hybrid", "autoread_dense", "autoread_hybrid", "search_fetch_dense",
     "search_fetch_dense_plain", "search_fetch_hybrid", "sieve", "sieve_dense", "sieve_nosnip",
-    "sieve_visit_fused", "sieve_visit_dense", "dedup_dense", "iter_dense", "iter_dense_qwen", "iter_dense_strong", "iter_reranked", "rag_dense", "rag_hybrid", "hybrid", "dense",
+    "sieve_visit_fused", "sieve_visit_dense", "dedup_dense", "iter_dense", "iter_dense_qwen", "iter_dense_strong", "iter_reranked", "iter_reranked_qwen", "iter_reranked_strong", "rag_dense", "rag_hybrid", "hybrid", "dense",
     "browser_dense", "queries_visit_dense", "passages_dense", "google_scrape_dense",
 })
 

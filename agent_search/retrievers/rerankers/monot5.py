@@ -85,13 +85,26 @@ class MonoT5Reranker(Reranker):
             out: list[float] = []
             with torch.no_grad():
                 for i in range(0, len(inputs), self.batch_size):
-                    enc = tok.pad({"input_ids": inputs[i:i + self.batch_size]}, padding=True,
-                                  return_tensors="pt").to(dev)
-                    start = torch.full((enc["input_ids"].shape[0], 1), model.config.decoder_start_token_id,
-                                       dtype=torch.long, device=dev)
-                    logits = model(**enc, decoder_input_ids=start).logits[:, 0, [false_id, true_id]].float()
-                    out.extend(torch.log_softmax(logits, dim=-1)[:, 1].tolist())
+                    out.extend(self._batch(tok, model, false_id, true_id, dev, inputs[i:i + self.batch_size]))
         return out
+
+    def _batch(self, tok, model, false_id, true_id, dev, inputs) -> list[float]:
+        """One forward pass. A batch that runs out of GPU memory (the agent's vLLM server shares
+        the GPU) is split in half and retried, down to one input."""
+        import torch
+        try:
+            enc = tok.pad({"input_ids": inputs}, padding=True, return_tensors="pt").to(dev)
+            start = torch.full((enc["input_ids"].shape[0], 1), model.config.decoder_start_token_id,
+                               dtype=torch.long, device=dev)
+            logits = model(**enc, decoder_input_ids=start).logits[:, 0, [false_id, true_id]].float()
+            return torch.log_softmax(logits, dim=-1)[:, 1].tolist()
+        except torch.OutOfMemoryError:
+            if len(inputs) == 1:
+                raise
+        torch.cuda.empty_cache()
+        h = len(inputs) // 2
+        return (self._batch(tok, model, false_id, true_id, dev, inputs[:h])
+                + self._batch(tok, model, false_id, true_id, dev, inputs[h:]))
 
     def rerank(self, query: str, candidates: Sequence[Candidate],
                k: Optional[int] = None) -> list[tuple[str, float]]:

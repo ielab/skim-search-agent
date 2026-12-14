@@ -219,3 +219,11 @@ def test_keyword_queries_keep_their_quotes_and_list_queries_use_the_first():
     ctx = QueryContext(question="Q?", text_of=lambda d: "", style="iter")
     ctx.observe(SimpleNamespace(name="search", args={"query": ['"a" b', "c"]}, raw_output=""), [])
     assert ctx.render("next").endswith('Previous Interactions:\nPrevious SubQuery 1: "a" b')
+
+
+def test_read_ids_strips_a_copied_docid_prefix():
+    from agent_search.training.triples import read_ids
+    assert read_ids({"args": {"docid": "DocID:1001"}}, []) == ["1001"]
+    assert read_ids({"args": {"docid": "1001"}}, []) == ["1001"]
+    assert read_ids({"args": {"docid": 1001}}, []) == ["1001"]
+    assert read_ids({"args": {"rank": "2"}}, ["a", "b"]) == ["b"]

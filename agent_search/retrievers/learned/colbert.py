@@ -164,10 +164,20 @@ class ColbertRetriever(LearnedIndexRetriever):
             fit = int(np.searchsorted(off, off[page] + chunk, side="right")) - 1
             end = min(pages, max(page + 1, fit))
             a, b = int(off[page]), int(off[end])
-            block = self._store[a:b].to(q.device, non_blocking=True)
-            sim = (block @ q.T).float()                               # [tokens, Lq]
-            lengths = torch.from_numpy(off[page + 1:end + 1] - off[page:end]).to(q.device)
-            best = torch.segment_reduce(sim, "max", lengths=lengths, axis=0, unsafe=True)
+            try:
+                block = self._store[a:b].to(q.device, non_blocking=True)
+                sim = (block @ q.T).float()                           # [tokens, Lq]
+                lengths = torch.from_numpy(off[page + 1:end + 1] - off[page:end]).to(q.device)
+                best = torch.segment_reduce(sim, "max", lengths=lengths, axis=0, unsafe=True)
+            except torch.OutOfMemoryError:
+                # the GPU is shared with the agent's vLLM server and a reranker: free the cache and
+                # retry this step with half the tokens, down to one page
+                if end == page + 1:
+                    raise
+                block = sim = best = None
+                torch.cuda.empty_cache()
+                chunk = max(1, chunk // 2)
+                continue
             out[page:end] = torch.nan_to_num(best, neginf=0.0).sum(dim=1)
             page = end
         return out

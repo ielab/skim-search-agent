@@ -324,6 +324,9 @@ def _attach_experiment(cfg: dict, exp_path: Optional[str], overrides: Optional[l
 def _identity_view(cfg: dict) -> dict:
     """The run-identity subset of a config, JSON-normalized so tuples/lists compare equal."""
     view = {k: cfg.get(k) for k in RUN_IDENTITY_KEYS}
+    # An unset knob equals a knob the record never had: a knob added to the record after a run
+    # started must not make that run look like a different experiment when it resumes.
+    view["env_knobs"] = {k: v for k, v in (view.get("env_knobs") or {}).items() if v is not None}
     return json.loads(json.dumps(view, default=str, sort_keys=True))
 
 
